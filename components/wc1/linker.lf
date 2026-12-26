@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The engine's static data without start values goes to PSRAM. The sound's
+# and the port's own stay in internal RAM.
+
+[scheme:wc_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:wc1]
+archive: libwc1.a
+entries:
+    if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        * (wc_extram_bss)
+        originfx (default)
+        wc_sdl (default)
+        wc_game (default)
+        wc_video (default)
+        wc_files (default)
+        wc_script (default)
+        wc_input (default)
+        wc_tanmatsu (default)
+        usb_mouse (default)

@@ -3,3 +3,11 @@ upstream/
 build*/
 *.log
 shots/
+sdkconfig
+sdkconfig.old
+sdkconfig_*
+managed_components
+.IDF_PATH
+.IDF_TOOLS_PATH
+/badgelink
+__pycache__
