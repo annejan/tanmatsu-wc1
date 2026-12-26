@@ -104,7 +104,9 @@ uint16_t* wcp_picture(void) {
     return buffer;
 }
 
-void wcp_present(const uint16_t* p) {
+// The last picture: many screens stand still.
+static void take_shot(void) {
+    const uint16_t* p = buffer;
     if (wc_script_take_shot()) {
         char name[512];
         snprintf(name, sizeof(name), "%s/shot%03d.ppm", out_dir, shots++);
@@ -122,11 +124,16 @@ void wcp_present(const uint16_t* p) {
     }
 }
 
+void wcp_present(const uint16_t* picture) {
+    (void)picture;
+}
+
 bool wcp_poll(wcp_event_t* ev) {
     const uint32_t now = wcp_ticks_ms();
     if (now >= run_ms || wc_script_ended()) {
         finish(0);
     }
+    take_shot();
     return wc_script_poll(now, ev);
 }
 

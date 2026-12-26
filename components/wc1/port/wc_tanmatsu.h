@@ -12,5 +12,9 @@
 // Shows a text until a key goes down, then starts the launcher.
 typedef void (*wc_fatal_fn)(const char* text);
 
+// Gives the engine one of its command line options (a constant string).
+// Before the start.
+void wc_tanmatsu_option(const char* option);
+
 // Starts the game on a task of its own and returns.
 void wc_tanmatsu_start(wc_fatal_fn fatal);

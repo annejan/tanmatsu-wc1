@@ -123,11 +123,19 @@ static void alloc_failed(size_t size, uint32_t caps, const char* function) {
     }
 }
 
+#define MAX_ARGS 15
+static char* argv[MAX_ARGS + 1] = {"wc1"};
+static int   argc               = 1;
+
+void wc_tanmatsu_option(const char* option) {
+    if (argc < MAX_ARGS) {
+        argv[argc++] = (char*)option;
+    }
+}
+
 // args.txt: one option of the engine on each line, for tests.
 static void game_task(void* arg) {
     (void)arg;
-    static char* argv[12] = {"wc1"};
-    int          argc     = 1;
 
     for (int i = 0; i < 3; i++) {
         pictures[i] = tpk_display_alloc_buffer(WCP_W, WCP_H);
@@ -144,10 +152,10 @@ static void game_task(void* arg) {
     FILE* f = fopen(WC_GAME_DIR "/args.txt", "r");
     if (f != NULL) {
         char line[80];
-        while (argc < 11 && fgets(line, sizeof(line), f) != NULL) {
+        while (fgets(line, sizeof(line), f) != NULL) {
             line[strcspn(line, "\r\n")] = '\0';
             if (line[0] != '\0' && line[0] != '#') {
-                argv[argc++] = strdup(line);
+                wc_tanmatsu_option(strdup(line));
                 ESP_LOGI(TAG, "argument: %s", line);
             }
         }

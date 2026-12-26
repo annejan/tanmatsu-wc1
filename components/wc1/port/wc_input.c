@@ -5,6 +5,7 @@
 // From tanmatsu-tyrian's ty_input.c.
 //
 // Each key keeps its own name here; wc_sdl.c decides what the arrow keys do.
+// Fn with F1 to F6 gives F7 to F12.
 // The volume keys change the speaker's volume; the power button leaves.
 
 #include "wc_input.h"
@@ -83,12 +84,6 @@ static const key_map_t key_map[] = {
     {BSP_INPUT_SCANCODE_DOT, 55},
     {BSP_INPUT_SCANCODE_SLASH, 56},
     {BSP_INPUT_SCANCODE_CAPSLOCK, 57},
-    {BSP_INPUT_SCANCODE_F1, 58},
-    {BSP_INPUT_SCANCODE_F2, 59},
-    {BSP_INPUT_SCANCODE_F3, 60},
-    {BSP_INPUT_SCANCODE_F4, 61},
-    {BSP_INPUT_SCANCODE_F5, 62},
-    {BSP_INPUT_SCANCODE_F6, 63},
     {BSP_INPUT_SCANCODE_F7, 64},
     {BSP_INPUT_SCANCODE_F8, 65},
     {BSP_INPUT_SCANCODE_F9, 66},
@@ -153,6 +148,20 @@ static void poll_mouse(void) {
 static void handle_scancode(uint32_t code) {
     const bool pressed = (code & BSP_INPUT_SCANCODE_RELEASE_MODIFIER) == 0;
     code &= ~(uint32_t)BSP_INPUT_SCANCODE_RELEASE_MODIFIER;
+    // The badge has F1 to F6 only: with Fn they are F7 to F12.
+    static bool fn, shifted[6];
+    if (code == BSP_INPUT_SCANCODE_FN) {
+        fn = pressed;
+        return;
+    }
+    if (code >= BSP_INPUT_SCANCODE_F1 && code <= BSP_INPUT_SCANCODE_F6) {
+        const uint32_t i = code - BSP_INPUT_SCANCODE_F1;
+        if (pressed) {
+            shifted[i] = fn;
+        }
+        push(pressed ? WCP_KEY_DOWN : WCP_KEY_UP, 58 + i + (shifted[i] ? 6 : 0), 0, 0);
+        return;
+    }
     for (size_t i = 0; i < sizeof(key_map) / sizeof(key_map[0]); i++) {
         if (key_map[i].pc == code) {
             push(pressed ? WCP_KEY_DOWN : WCP_KEY_UP, key_map[i].key, 0, 0);

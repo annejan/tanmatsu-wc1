@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-only
 //
 // In the place of the engine's port/graphics/video.c: the game's 320x200
 // picture of 8 bit pixels straight to RGB565. The badge's PPA makes it large
@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "wc1.h"
+#include "graphics/interpolation.h"
 #include "graphics/video.h"
 #include "graphics/video_internal.h"
 #include "wc_platform.h"
@@ -65,8 +66,10 @@ int SdlPresentIndexedFrame(const unsigned char* pixels, const unsigned char* pal
     wcp_stats.pictures++;
     wcp_stats.convert_us += (uint32_t)(wcp_micros() - start);
     wcp_present(picture);
-    if (!SdlSpaceflightInputActive()) {
-        wait_refresh();  // in flight the game waits for its own clock
+    // In flight the game waits for its own clock. With Smooth flight it
+    // fills that wait with pictures, as many as the monitor shows.
+    if (!SdlSpaceflightInputActive() || SdlFrameInterpolationEnabled()) {
+        wait_refresh();
     }
     return 1;
 }

@@ -144,6 +144,134 @@ static const char* missing_file(void) {
     return NULL;
 }
 
+// The start menu: which campaign, and two options of the engine. What was
+// chosen last is in saves/menu.txt.
+
+static struct {
+    int campaign, autosave, smooth;
+} choice = {0, 1, 0};
+
+static const struct {
+    const char* title;
+    const char* file;  // only when this is on the card
+    const char* option;
+} campaigns[] = {
+    {"The Vega Campaign", "GAMEDAT/CAMP.000", "--campaign=wc1"},
+    {"The Secret Missions", "GAMEDAT/CAMP.001", "--campaign=sm1"},
+    {"The Secret Missions 2: Crusade", "GAMEDAT/CAMP.002", "--campaign=sm2"},
+};
+#define CAMPAIGNS (int)(sizeof(campaigns) / sizeof(campaigns[0]))
+
+#define MENU_FILE WC_SAVE_DIR "/menu.txt"
+
+static bool have_campaign(int i) {
+    char path[64];
+    snprintf(path, sizeof(path), WC_GAME_DIR "/%s", campaigns[i].file);
+    return exists(path);
+}
+
+static void draw_menu(const int* lines, int count, int selected) {
+    pax_buf_t fb    = {0};
+    size_t    h_res = 0, v_res = 0;
+    if (!screen_begin(&fb, &h_res, &v_res)) {
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        char text[64];
+        int  y = 110 + 40 * i;
+        if (lines[i] < CAMPAIGNS) {
+            snprintf(text, sizeof(text), "%s", campaigns[lines[i]].title);
+        } else {
+            y += 30;
+            const bool autosave = lines[i] == CAMPAIGNS;
+            snprintf(text, sizeof(text), "%s: %s", autosave ? "Autosave" : "Smooth flight",
+                     (autosave ? choice.autosave : choice.smooth) ? "on" : "off");
+        }
+        pax_draw_text(&fb, i == selected ? 0xFFFFFFFF : 0xFF909090, pax_font_sky_mono, 24, 48, y,
+                      i == selected ? ">" : " ");
+        pax_draw_text(&fb, i == selected ? 0xFFFFFFFF : 0xFF909090, pax_font_sky_mono, 24, 80, y, text);
+    }
+    screen_end(&fb, h_res, v_res, "Up and down to choose, Enter to start or change, Esc to leave");
+}
+
+// Returns false when the player wants to leave.
+static bool start_menu(void) {
+    QueueHandle_t queue = NULL;
+    if (bsp_input_get_queue(&queue) != ESP_OK) {
+        return true;
+    }
+    int   lines[CAMPAIGNS + 2], count = 0, selected = 0;
+    FILE* f = fopen(MENU_FILE, "r");
+    if (f != NULL) {
+        if (fscanf(f, "%d %d %d", &choice.campaign, &choice.autosave, &choice.smooth) != 3) {
+            ESP_LOGW(TAG, "%s is damaged", MENU_FILE);
+        }
+        fclose(f);
+    }
+    for (int i = 0; i < CAMPAIGNS; i++) {
+        if (have_campaign(i)) {
+            selected       = i == choice.campaign ? count : selected;
+            lines[count++] = i;
+        }
+    }
+    lines[count++] = CAMPAIGNS;
+    lines[count++] = CAMPAIGNS + 1;
+
+    draw_menu(lines, count, selected);
+    // The key that started the app in the launcher is not an answer.
+    vTaskDelay(pdMS_TO_TICKS(300));
+    xQueueReset(queue);
+    for (;;) {
+        bsp_input_event_t event;
+        if (xQueueReceive(queue, &event, portMAX_DELAY) != pdTRUE) {
+            continue;
+        }
+        if (event.type == INPUT_EVENT_TYPE_ACTION && event.args_action.type == BSP_INPUT_ACTION_TYPE_POWER_BUTTON &&
+            event.args_action.state) {
+            return false;
+        }
+        // One key is several events. Only the navigation events count here.
+        if (event.type != INPUT_EVENT_TYPE_NAVIGATION || !event.args_navigation.state) {
+            continue;
+        }
+        const int line = lines[selected];
+        switch (event.args_navigation.key) {
+            case BSP_INPUT_NAVIGATION_KEY_UP:
+                selected = (selected + count - 1) % count;
+                break;
+            case BSP_INPUT_NAVIGATION_KEY_DOWN:
+                selected = (selected + 1) % count;
+                break;
+            case BSP_INPUT_NAVIGATION_KEY_ESC:
+                return false;
+            case BSP_INPUT_NAVIGATION_KEY_LEFT:
+            case BSP_INPUT_NAVIGATION_KEY_RIGHT:
+            case BSP_INPUT_NAVIGATION_KEY_RETURN:
+            case BSP_INPUT_NAVIGATION_KEY_SPACE_L:
+            case BSP_INPUT_NAVIGATION_KEY_SPACE_M:
+            case BSP_INPUT_NAVIGATION_KEY_SPACE_R:
+                if (line == CAMPAIGNS) {
+                    choice.autosave = !choice.autosave;
+                } else if (line > CAMPAIGNS) {
+                    choice.smooth = !choice.smooth;
+                } else if (event.args_navigation.key != BSP_INPUT_NAVIGATION_KEY_LEFT &&
+                           event.args_navigation.key != BSP_INPUT_NAVIGATION_KEY_RIGHT) {
+                    choice.campaign = line;
+                    f               = fopen(MENU_FILE, "w");
+                    if (f != NULL) {
+                        fprintf(f, "%d %d %d\n", choice.campaign, choice.autosave, choice.smooth);
+                        fclose(f);
+                    }
+                    return true;
+                }
+                break;
+            default:
+                continue;
+        }
+        draw_menu(lines, count, selected);
+    }
+}
+
 void app_main(void) {
     const bool crashed = tpk_crashlog_pending();
 
@@ -205,6 +333,20 @@ void app_main(void) {
         snprintf(text, sizeof(text), "Game data not found: %s\n\n%s", missing, DATA_HELP);
         fatal_message(text);
         return;
+    }
+
+    // A test with nobody there has its options in args.txt.
+    if (!exists(WC_GAME_DIR "/script.txt")) {
+        if (!start_menu()) {
+            tpk_sdlog_stop();
+            bsp_device_restart_to_launcher();
+            return;
+        }
+        wc_tanmatsu_option(campaigns[choice.campaign].option);
+        wc_tanmatsu_option(choice.autosave ? "--autosave" : "--no-autosave");
+        if (choice.smooth) {
+            wc_tanmatsu_option("--interpolate");
+        }
     }
 
     // The game seeds its random numbers from the clock.
