@@ -142,17 +142,27 @@ struct SDL_Thread {
     int                result;
 };
 
+// ESP-IDF's pthread_cond_timedwait measures against the wall clock, whatever
+// pthread_condattr_setclock was told. With another clock each wait ends at
+// once, and the timer's thread takes core 1 for itself. main.c sets the wall
+// clock before the game starts.
+#ifdef ESP_PLATFORM
+#define WAIT_CLOCK CLOCK_REALTIME
+#else
+#define WAIT_CLOCK CLOCK_MONOTONIC
+#endif
+
 static void init_cond(pthread_cond_t* cond) {
     pthread_condattr_t attr;
     pthread_condattr_init(&attr);
-    pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);  // the badge sets its wall clock at a start
+    pthread_condattr_setclock(&attr, WAIT_CLOCK);
     pthread_cond_init(cond, &attr);
     pthread_condattr_destroy(&attr);
 }
 
 static int wait_for(pthread_cond_t* cond, pthread_mutex_t* mutex, Uint32 ms) {
     struct timespec t;
-    clock_gettime(CLOCK_MONOTONIC, &t);
+    clock_gettime(WAIT_CLOCK, &t);
     t.tv_sec += ms / 1000;
     t.tv_nsec += (long)(ms % 1000) * 1000000;
     if (t.tv_nsec >= 1000000000) {
