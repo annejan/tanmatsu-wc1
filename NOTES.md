@@ -1,6 +1,27 @@
 # Notes: Wing Commander 1 on the Tanmatsu
 
-State on 2026-12-26: scouted on the PC, verdict in `SCOUT.md`. No port code. Nothing ran on the badge.
+`SCOUT.md` has the scout of 2026-12-26 and its numbers. This file has the port.
+
+## How it is built
+
+- The engine is wc1-re at 0534cfb, unchanged (`components/wc1/wc1-re`). `components/wc1/sources.cmake` lists what is built and changes a copy of `mathfp.c`: the 8.8 product in integers, the quotient in single precision. `build-host/mathfp_test` compares both with the original sums.
+- No SDL is built. `port/wc_sdl.c` has the SDL calls that the engine makes; nine files of SDL (hints, rwops, strings) and its headers come from the SDL submodule.
+- `port/wc_video.c` stands in for upstream's `video.c`: 320x200 with a palette to RGB565, then the PPA with a pixel aspect of 1.2. Outside flight a picture waits for the next 60 Hz tick, because many of the game's loops have no other pace.
+- `port/wc_files.c` stands in for `compat.c`. The game's folder is read only; `*.WLD` and `j.cal` go to `saves/`, with a copy of the game's own file the first time.
+- Sound: DOSBox's DBOPL behind the small class that upstream expects of ymfm (`port/opl/ymfm_opl.h`), 22050 Hz, on core 1.
+- `port/wc_game.c` wraps five engine functions with the linker: waits that spin, `exit`, the clock reads of a frame (for the measurement), and the audio start.
+- Core 0 has the game, core 1 the mixer, input and the panel.
+
+## Tests
+
+- `args.txt` in `/sd/wc1`: one option of the engine on each line. `Origin`, `s5`, `m1`, `l`, `-k` starts a mission directly.
+- `script.txt`: input with nobody there (`port/wc_script.c`). Such a run writes `flight.csv` (each frame of flight) and `test-record.txt`, takes `shotNNN.raw` and leaves at `end`. It skips the start menu.
+- `tools/flight_report.py flight.csv` sums it up. On a PC, `WC_COUNT=1` puts thousands of instructions in it in place of microseconds. The engine's random numbers are the same in each run, so a run on the PC and one on the badge fly the same fight.
+- A PC build with `-DSANITIZE=ON` flew three missions, a new campaign up to the first mission and the start of Secret Missions 2 with no report.
+
+## Input
+
+The engine itself turns held arrows into a stick: 0 to 8 or 9 of 9 in 0.3 s, both axes at once, and back to 0 when the key goes up (measured with the steering columns of `flight.csv`). The port adds nothing in flight. Outside flight the arrows move the pointer.
 
 ## Lessons for the skill
 
