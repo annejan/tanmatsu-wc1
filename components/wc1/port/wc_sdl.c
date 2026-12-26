@@ -561,6 +561,14 @@ void SDL_SetWindowSize(SDL_Window* window, int w, int h) {
     (void)window, (void)w, (void)h;
 }
 
+void SDL_ShowWindow(SDL_Window* window) {
+    (void)window;
+}
+
+void SDL_RaiseWindow(SDL_Window* window) {
+    (void)window;
+}
+
 Uint32 SDL_GetWindowFlags(SDL_Window* window) {
     (void)window;
     return SDL_WINDOW_SHOWN | SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_MOUSE_FOCUS;

@@ -38,3 +38,10 @@ target_link_libraries(wchost PRIVATE Threads::Threads m)
 foreach(name ${WC_WRAPS})
     target_link_options(wchost PRIVATE -Wl,--wrap=${name})
 endforeach()
+
+# The two changed sums against the original ones.
+add_executable(mathfp_test ${CMAKE_BINARY_DIR}/changed/mathfp.c mathfp_test.c)
+target_include_directories(mathfp_test PRIVATE ${CMAKE_BINARY_DIR}/sdl2 ${WC_INCS})
+target_compile_options(mathfp_test PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(mathfp_test PRIVATE -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all)
+target_link_libraries(mathfp_test PRIVATE m)

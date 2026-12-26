@@ -11,11 +11,14 @@
 
 #include <pthread.h>
 #include <stdarg.h>
+#include <linux/perf_event.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <time.h>
+#include <unistd.h>
 #include <unistd.h>
 
 #include "wc_platform.h"
@@ -44,6 +47,22 @@ uint64_t wcp_micros(void) {
 
 uint32_t wcp_ticks_ms(void) {
     return (uint32_t)(wcp_micros() / 1000);
+}
+
+// The game's thread alone asks for this.
+uint64_t wcp_cost(void) {
+    static int counter = -2;
+    uint64_t   count;
+    if (counter == -2) {
+        struct perf_event_attr attr = {
+            .type = PERF_TYPE_HARDWARE, .size = sizeof(attr), .config = PERF_COUNT_HW_INSTRUCTIONS,
+            .exclude_kernel = 1, .exclude_hv = 1};
+        counter = getenv("WC_COUNT") == NULL ? -1 : (int)syscall(SYS_perf_event_open, &attr, 0, -1, -1, 0);
+    }
+    if (counter < 0 || read(counter, &count, sizeof(count)) != sizeof(count)) {
+        return wcp_micros();
+    }
+    return count / 1000;
 }
 
 void wcp_delay_ms(uint32_t ms) {

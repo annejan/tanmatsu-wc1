@@ -70,6 +70,9 @@ void      wcp_present(const uint16_t* picture);
 
 uint32_t wcp_ticks_ms(void);
 uint64_t wcp_micros(void);
+// What the parts of a frame of flight are counted in: microseconds. On a PC
+// with WC_COUNT=1 thousands of instructions of the calling thread.
+uint64_t wcp_cost(void);
 void     wcp_delay_ms(uint32_t ms);
 
 bool wcp_poll(wcp_event_t* ev);

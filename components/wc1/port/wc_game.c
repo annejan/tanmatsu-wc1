@@ -112,7 +112,7 @@ void __wrap_ReadPerformanceCounter(LARGE_INTEGER* counter) {
     // The game's own way into a flight sets this. A flight started from the
     // command line has no keys for the views and the weapons without it.
     bKeyEventQueueEnabled = 1;
-    at[i]   = wcp_micros();
+    at[i]                 = wcp_cost();
     if (i != 5) {
         return;
     }

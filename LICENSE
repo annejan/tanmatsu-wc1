@@ -1,0 +1,62 @@
+Wing Commander (wc1-re) for Tanmatsu
+====================================
+
+This app is built from wc1-re (https://github.com/neuromancer/wc1-re). Its
+README describes it as a source reconstruction of the game Wing Commander
+(Origin Systems, 1990) as shipped in Wing Commander: The Kilrathi Saga
+(1996), with a port to SDL 2. The app needs the data of the original game,
+which is not part of it. The parts have these licences. LICENSES/ has every
+licence text; REUSE.toml and the SPDX header of each source file say which
+file is under which.
+
+The app as a whole is under the GNU General Public License, version 3
+(LICENSES/GPL-3.0-only.txt). wc1-re comes with the text of version 3 and does
+not say "or later". Each part keeps its own licence.
+
+1. wc1-re (components/wc1/wc1-re, a git submodule at 0534cfb) is copyright
+   (C) 2026 neuromancer and the wc1-re contributors, under the GNU General
+   Public License, version 3. The app has the game and the SDL port of it,
+   and five files of sdl2-re, a part of wc1-re under the same licence. Not in
+   the app: the launcher, the MT-32 emulator, the OpenGL renderer, ymfm, the
+   fonts, the translations and Super Wing Commander. The build changes a copy
+   of one file, mathfp.c (components/wc1/sources.cmake).
+
+2. SDL 2.32.10 (components/wc1/SDL, a git submodule) is copyright (C)
+   1997-2025 Sam Lantinga, under the zlib licence. The app has its headers
+   and nine of its files (components/wc1/sources.cmake);
+   components/wc1/port/wc_sdl.c is in the place of the rest.
+
+3. The OPL2 emulator (components/dbopl), copied unchanged from libADLMIDI:
+   - dosbox/dbopl.cpp and dbopl.h: copyright (C) 2002-2018 The DOSBox Team,
+     under the GNU General Public License, version 2 or later.
+   - common/mutex.hpp and ptr.hpp: copyright (c) 2017-2026 Vitaly Novichkov,
+     under the GNU Lesser General Public License, version 2.1 or later.
+
+4. tanmatsu-port-kit (port-kit, a git submodule) is copyright (c) 2026
+   Anne Jan Brouwer. The SPDX header of each of its files gives the
+   licence: MIT, BSD-2-Clause, or Unlicense OR CC0-1.0.
+
+5. The Tanmatsu port (main, host, components/wc1/port, the build files and
+   tools) is copyright (c) 2026 Anne Jan Brouwer;
+   components/wc1/port/wc_video.c also has a part of wc1-re. The SPDX header
+   of each file gives its licence: GPL-3.0-only, GPL-3.0-or-later, MIT or
+   CC0-1.0. The icons are original art, under the MIT licence.
+
+6. The app binary also has these libraries in it. They are not in this
+   repository: the build gets them from ESP-IDF and from the component
+   registry (dependencies.lock has the versions).
+   - ESP-IDF v6.0.2 and the Espressif components for USB and the display
+     panel: copyright (c) Espressif Systems (Shanghai) CO LTD, under the
+     Apache License, version 2.0. ESP-IDF has parts by others, under their
+     own licences: see "Copyrights and Licenses" in its documentation.
+   - badge-bsp and the Nicolai Electronics drivers for the audio codec, the
+     panel and the coprocessor: copyright (c) 2025 Nicolai Electronics,
+     badge-bsp also (c) 2024 Orange-Murker, under the MIT licence.
+   - hid-host: copyright (c) 2026 Anne Jan Brouwer, under the MIT licence.
+   - pax-gfx: copyright (c) 2021-2026 Julian Scheffers, under the MIT
+     licence.
+   - bmi270: copyright (c) 2025 Nicolai Electronics and (c) 2023 Bosch
+     Sensortec GmbH, under the BSD 3-Clause licence.
+
+Wing Commander is a trademark of its owner. This port is not made, endorsed
+or supported by the owners of the game or by the wc1-re developers.

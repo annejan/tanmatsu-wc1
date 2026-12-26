@@ -124,8 +124,9 @@ static void alloc_failed(size_t size, uint32_t caps, const char* function) {
 }
 
 #define MAX_ARGS 15
-static char* argv[MAX_ARGS + 1] = {"wc1"};
-static int   argc               = 1;
+// "custom": every button of a gamepad does something, not only two of them.
+static char* argv[MAX_ARGS + 1] = {"wc1", "--joystick-mode=custom"};
+static int   argc               = 2;
 
 void wc_tanmatsu_option(const char* option) {
     if (argc < MAX_ARGS) {
@@ -292,6 +293,10 @@ uint32_t wcp_ticks_ms(void) {
 
 uint64_t wcp_micros(void) {
     return (uint64_t)esp_timer_get_time();
+}
+
+uint64_t wcp_cost(void) {
+    return wcp_micros();
 }
 
 void wcp_delay_ms(uint32_t ms) {
