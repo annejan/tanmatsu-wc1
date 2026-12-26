@@ -33,7 +33,7 @@ Mission s5 m1 by script, debug build, about 5 ships and an asteroid field. Milli
 
 - 19 to 20 frames a second. A picture takes 1.9 ms more to convert. The sound takes 145 to 237 ms of core 1 a second, worst block 10.3 ms, none late.
 - Against the counts on the PC the drawing took 4.3 to 5.0 ms for a million instructions, near PicoDrive's 4.0, and the simulation 53 to 77. Frame by frame only the first 32 chase frames are the same fight (7.5 ms a million, median). After that the two runs go apart.
-- The simulation is dear because of `Vector_magnitude`: `sqrt` in double precision, which the P4 does in software one bit at a time. The profile has 678 of 1500 working samples there. An integer square root would take some 4 ms off a chase frame. Not done: nothing needs it at 20 frames a second.
+- The simulation is dear because of `Vector_magnitude`: `sqrt` in double precision, which the P4 does in software one bit at a time. The profile has 678 of the 1662 samples outside the wait there. An integer square root could take some 4 ms off a chase frame (estimate). Not done: nothing needs it at 20 frames a second.
 - Release build, new campaign from the title through the simulator, the bar, a save, the briefing and into the first mission, with Smooth flight: right in every picture, 54 to 59 pictures a second in the cockpit view. PSRAM 25.9 MB free at the least, 73 KB of the game's stack never used.
 
 ## Input
