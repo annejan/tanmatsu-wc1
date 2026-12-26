@@ -181,7 +181,9 @@ static atomic_bool pad_there;
 static void sample_pad(void) {
     badge_hid_state_t st;
     badge_hid_get_state(&st);
-    if (!st.device_connected || !st.gamepad_seen) {
+    // Not device_connected: any device that leaves clears it, so a mouse
+    // pulled out would stop a gamepad that is still there.
+    if (!st.gamepad_seen) {
         atomic_store(&pad_there, false);
         atomic_store(&pad_now, 0);
         for (int i = 0; i < 6; i++) {
