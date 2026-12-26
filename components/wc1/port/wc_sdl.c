@@ -142,27 +142,18 @@ struct SDL_Thread {
     int                result;
 };
 
-// ESP-IDF's pthread_cond_timedwait measures against the wall clock, whatever
-// pthread_condattr_setclock was told. With another clock each wait ends at
-// once, and the timer's thread takes core 1 for itself. main.c sets the wall
-// clock before the game starts.
-#ifdef ESP_PLATFORM
-#define WAIT_CLOCK CLOCK_REALTIME
-#else
-#define WAIT_CLOCK CLOCK_MONOTONIC
-#endif
-
+// All timed waits use the wall clock: ESP-IDF knows no other. Its
+// pthread_condattr_setclock only logs a warning, and a wait until a monotonic
+// time ends at once, so that a thread with such a wait never sleeps. main.c
+// sets the wall clock before the game starts. The PC build has ESP-IDF's rules
+// too (host/idf_cond.c).
 static void init_cond(pthread_cond_t* cond) {
-    pthread_condattr_t attr;
-    pthread_condattr_init(&attr);
-    pthread_condattr_setclock(&attr, WAIT_CLOCK);
-    pthread_cond_init(cond, &attr);
-    pthread_condattr_destroy(&attr);
+    pthread_cond_init(cond, NULL);
 }
 
 static int wait_for(pthread_cond_t* cond, pthread_mutex_t* mutex, Uint32 ms) {
     struct timespec t;
-    clock_gettime(WAIT_CLOCK, &t);
+    clock_gettime(CLOCK_REALTIME, &t);
     t.tv_sec += ms / 1000;
     t.tv_nsec += (long)(ms % 1000) * 1000000;
     if (t.tv_nsec >= 1000000000) {

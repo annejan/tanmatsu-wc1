@@ -6,8 +6,21 @@
 # From the badge the numbers are milliseconds, from a PC with WC_COUNT=1
 # (host/host_platform.c) millions of instructions.
 #   tools/flight_report.py flight.csv...
+#   tools/flight_report.py --rate pc.csv badge.csv
+# --rate: milliseconds on the badge for a million instructions on the PC, for
+# the frames that have the same number, view, ships and objects in both runs.
 import csv,sys
 def q(v,p): v=sorted(v); return v[min(len(v)-1,int(p*len(v)))]
+def work(r): return (int(r['input'])+int(r['sim'])+int(r['render'])+int(r['cockpit']))/1000
+if sys.argv[1:2]==['--rate']:
+    pc,badge=(list(csv.DictReader(open(f))) for f in sys.argv[2:4]); g={}; skipped=0
+    for a,b in zip(pc,badge):
+        if any(a[k]!=b[k] for k in ('view','ships','objects')): skipped+=1; continue
+        if work(a)<60 and work(b)<65: g.setdefault(a['view'],[]).append((work(a),work(b)))
+    for k,v in sorted(g.items()):
+        print('view %s: %d frames, %.2f million, %.2f ms a frame: %.2f ms a million; median of the frames %.2f'%(k,len(v),
+              sum(a for a,_ in v)/len(v),sum(b for _,b in v)/len(v),sum(b for _,b in v)/sum(a for a,_ in v),q([b/a for a,b in v],.5)))
+    sys.exit('%d frames differ and are left out'%skipped)
 for f in sys.argv[1:]:
     rows=list(csv.DictReader(open(f))); print(f, len(rows))
     g={}

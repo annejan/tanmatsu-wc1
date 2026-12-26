@@ -129,8 +129,9 @@ set(WC_C_OPTIONS -std=gnu11 -Wno-implicit-function-declaration -Wno-incompatible
 set(WC_CXX_OPTIONS -std=gnu++14)
 set(WC_SDL_OPTIONS -w -DDYNAPI_NEEDS_DLOPEN -DSDL_ASSERT_LEVEL=0 -I${WC_SDL}/src)
 
-# The game's waits, its clock reads (for the measurement) and exit().
-set(WC_WRAPS exit WaitForFrameTick IsFrameTickElapsed ReadPerformanceCounter SdlStartAudio)
+# The game's waits, its clock reads (for the measurement), exit(), and
+# the random numbers of a scripted run.
+set(WC_WRAPS exit WaitForFrameTick IsFrameTickElapsed ReadPerformanceCounter SdlStartAudio rand srand)
 
 # wc_source_options(<changed folder>): the options of each kind of file.
 function(wc_source_options)

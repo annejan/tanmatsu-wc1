@@ -42,6 +42,37 @@ bool wc_game_in_flight(void) {
     return SdlSpaceflightInputActive() != 0;
 }
 
+// RunSpaceFlight reads the clock six times in a frame, in this order: start,
+// after the input, the simulation, the drawing and the cockpit, and after
+// the picture was shown.
+#define RECORDS 8192
+typedef struct {
+    uint32_t ms;
+    uint16_t part[5];  // microseconds, at most 65535
+    uint8_t  view, cockpitless, ships, objects;
+    int8_t   pitch, yaw, roll;  // what the player steers, -9 to 9
+} flight_record_t;
+
+static flight_record_t* records;
+
+// A scripted run has the same random numbers each time, on the badge and on a
+// PC: the game seeds them from the clock, and each C library has its own.
+int  __real_rand(void);
+void __real_srand(unsigned seed);
+
+void __wrap_srand(unsigned seed) {
+    __real_srand(seed);
+}
+
+int __wrap_rand(void) {
+    static uint32_t state = 1;
+    if (records == NULL) {
+        return __real_rand();
+    }
+    state = state * 214013u + 2531011u;
+    return (int)(state >> 16 & 0x7fff);
+}
+
 // How long the engine's sound takes: the music and the effects on the OPL2.
 static SdlAudioMixer real_mixer;
 static void timed_mixer(void* stream, unsigned int bytes) {
@@ -61,18 +92,6 @@ int __wrap_SdlStartAudio(SdlAudioMixer mixer, CRITICAL_SECTION* section, unsigne
     return __real_SdlStartAudio(timed_mixer, section, tick, ahead);
 }
 
-// RunSpaceFlight reads the clock six times in a frame, in this order: start,
-// after the input, the simulation, the drawing and the cockpit, and after
-// the picture was shown.
-#define RECORDS 8192
-typedef struct {
-    uint32_t ms;
-    uint16_t part[5];  // microseconds, at most 65535
-    uint8_t  view, cockpitless, ships, objects;
-    int8_t   pitch, yaw, roll;  // what the player steers, -9 to 9
-} flight_record_t;
-
-static flight_record_t* records;
 static int              record_count;
 static const char*      record_path;
 

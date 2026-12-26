@@ -17,3 +17,12 @@ CONFIG_BOOTLOADER_REGION_PROTECTION_ENABLE=n
 # The LP RAM is not cacheable: an SD card buffer that malloc puts there
 # fails its DMA (sdmmc error 0x106). Found on the badge with OpenLara.
 # CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP is not set
+
+# The log and the heartbeat on the game's core, above the game: when a task
+# keeps core 1 busy for ever, the log still says so. The stall record has room
+# for every task of the app (some 20).
+CONFIG_TPK_SDLOG_TASK_CORE=0
+CONFIG_TPK_SDLOG_TASK_PRIORITY=6
+CONFIG_TPK_HEARTBEAT_TASK_CORE=0
+CONFIG_TPK_HEARTBEAT_TASK_PRIORITY=6
+CONFIG_TPK_CRASHLOG_STALL_TASKS=28

@@ -27,6 +27,7 @@ path = [
     ".gitmodules",
     ".gitignore",
     ".github/**",
+    "tests/**",
 ]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
