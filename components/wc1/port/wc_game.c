@@ -69,6 +69,7 @@ typedef struct {
     uint32_t ms;
     uint16_t part[5];  // microseconds, at most 65535
     uint8_t  view, cockpitless, ships, objects;
+    int8_t   pitch, yaw, roll;  // what the player steers, -9 to 9
 } flight_record_t;
 
 static flight_record_t* records;
@@ -85,11 +86,11 @@ void wc_game_finish_record(void) {
     if (f == NULL) {
         return;
     }
-    fprintf(f, "ms,input,sim,render,cockpit,present,view,cockpitless,ships,objects\n");
+    fprintf(f, "ms,input,sim,render,cockpit,present,view,cockpitless,ships,objects,pitch,yaw,roll\n");
     for (int i = 0; i < record_count; i++) {
         const flight_record_t* r = &records[i];
-        fprintf(f, "%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n", (unsigned)r->ms, r->part[0], r->part[1], r->part[2], r->part[3],
-                r->part[4], r->view, r->cockpitless, r->ships, r->objects);
+        fprintf(f, "%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d\n", (unsigned)r->ms, r->part[0], r->part[1], r->part[2], r->part[3],
+                r->part[4], r->view, r->cockpitless, r->ships, r->objects, r->pitch, r->yaw, r->roll);
     }
     fclose(f);
     record_count = 0;
@@ -139,5 +140,8 @@ void __wrap_ReadPerformanceCounter(LARGE_INTEGER* counter) {
         r->cockpitless = bCockpitlessView != 0;
         r->ships       = (uint8_t)ships;
         r->objects     = (uint8_t)objects;
+        r->pitch       = (int8_t)stRotationInput.x;
+        r->yaw         = (int8_t)stRotationInput.y;
+        r->roll        = (int8_t)stRotationInput.z;
     }
 }
