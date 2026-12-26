@@ -5,7 +5,8 @@ Missions 1 and 2, on the [Tanmatsu](https://tanmatsu.cloud) badge (ESP32-P4,
 800x480, no GPU). The engine is
 [wc1-re](https://github.com/neuromancer/wc1-re).
 
-**Status:** in development, tested on a PC, not yet on the badge.
+**Status:** 0.1.0, in test. On the badge it flies at the game's own
+20 pictures a second, with sound.
 
 You need your own copy of the game. The app and this repository contain no
 game data.
@@ -37,6 +38,7 @@ Missions 2. It shows those that are on the card. It has two options:
 - **Autosave** (on): the game saves in place 8 when a campaign starts and
   after each mission.
 - **Smooth flight** (off): draws pictures between the game's own 20 a second.
+  The badge showed 54 to 59 a second in the cockpit view.
 
 ## Keys
 

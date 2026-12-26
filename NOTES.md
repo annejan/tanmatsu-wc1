@@ -21,6 +21,21 @@
 - `tools/flight_report.py flight.csv` sums one run up. On a PC, `WC_COUNT=1` puts thousands of instructions in it in place of microseconds. A scripted run has the same random numbers each time, on the PC and on the badge (`__wrap_rand` in `wc_game.c`). The engine seeds them from the clock: without this, two runs of the same script had a median of 0.53 and 1.52 million instructions in the battle view.
 - A PC build with `-DSANITIZE=ON` flew three missions, a new campaign up to the first mission and the start of Secret Missions 2 with no report.
 
+## Measured on the badge (26 December 2026, build 4785724)
+
+Mission s5 m1 by script, debug build, about 5 ships and an asteroid field. Milliseconds a frame without the wait; the game's frame is 50 ms:
+
+| View | Median | 99% under | Highest | Simulation (median) | Drawing (median) |
+|---|---|---|---|---|---|
+| Cockpit | 4.8 | 14.1 | 83 | 2.0 | 1.4 |
+| Chase | 13.1 | 20.5 | 56 | 6.4 | 6.1 |
+| Battle | 13.8 | 19.4 | 25 | 5.2 | 7.5 |
+
+- 19 to 20 frames a second. A picture takes 1.9 ms more to convert. The sound takes 145 to 237 ms of core 1 a second, worst block 10.3 ms, none late.
+- Against the counts on the PC the drawing took 4.3 to 5.0 ms for a million instructions, near PicoDrive's 4.0, and the simulation 53 to 77. Frame by frame only the first 32 chase frames are the same fight (7.5 ms a million, median). After that the two runs go apart.
+- The simulation is dear because of `Vector_magnitude`: `sqrt` in double precision, which the P4 does in software one bit at a time. The profile has 678 of 1500 working samples there. An integer square root would take some 4 ms off a chase frame. Not done: nothing needs it at 20 frames a second.
+- Release build, new campaign from the title through the simulator, the bar, a save, the briefing and into the first mission, with Smooth flight: right in every picture, 54 to 59 pictures a second in the cockpit view. PSRAM 25.9 MB free at the least, 73 KB of the game's stack never used.
+
 ## Input
 
 The engine itself turns held arrows into a stick: 0 to 8 or 9 of 9 in 0.3 s, both axes at once, and back to 0 when the key goes up (measured with the steering columns of `flight.csv`). The port adds nothing in flight. Outside flight the arrows move the pointer.
@@ -36,8 +51,10 @@ The engine itself turns held arrows into a stick: 0 to 8 or 9 of 9 in 0.3 s, bot
 - Run a PC engine with the dummy video driver and count presents a second: about 950 in a menu means that the engine relies on the monitor's refresh, and the port's present must block. Look for spinning key waits too. Source: `SCOUT.md` 3. Badge: no. Belongs: display.md.
 - A developer option that starts a mission directly can skip set-up of the input: here the first key was lost until the harness set `bKeyEventQueueEnabled`. Check a normal start as well. Source: `scout/hook.c`. Badge: no. Belongs: diagnostics.md.
 - `make -n -B` gives the full list of compiled sources; a log of a partial build does not. Source: `scout/files.txt`. Badge: no. Belongs: choosing.md.
-- ESP-IDF v6.0.2: `pthread_cond_timedwait` measures against `gettimeofday` (`components/pthread/pthread_cond_var.c:116`, returns ETIMEDOUT at line 135 when the time is past). `pthread_condattr_setclock` only logs "not yet supported!" and returns 0 (lines 212 to 216), and `pthread_cond_init` ignores the attributes (line 218). So a wait until a CLOCK_MONOTONIC time never sleeps. A timer thread at priority 11 took core 1 for itself that way: "Loading..." stayed on the panel, with no sound and no log lines, while the game flew on core 0. Signs: every other task of core 1 is "ready" in the stall report, and pictures that the game's own thread saves are right. Use CLOCK_REALTIME, after the RTC has set the clock. Badge: the fault yes, the fix not yet. Belongs: symptoms/1-starts.md, threads.
+- ESP-IDF v6.0.2: `pthread_cond_timedwait` measures against `gettimeofday` (`components/pthread/pthread_cond_var.c:116`, returns ETIMEDOUT at line 135 when the time is past). `pthread_condattr_setclock` only logs "not yet supported!" and returns 0 (lines 212 to 216), and `pthread_cond_init` ignores the attributes (line 218). So a wait until a CLOCK_MONOTONIC time never sleeps. A timer thread at priority 11 took core 1 for itself that way: "Loading..." stayed on the panel, with no sound and no log lines, while the game flew on core 0. Signs: every other task of core 1 is "ready" in the stall report, and pictures that the game's own thread saves are right. Use CLOCK_REALTIME, after the RTC has set the clock. Badge: yes, fault and fix. Belongs: symptoms/1-starts.md, threads.
 - Give the PC build ESP-IDF's rules for condition variables with `--wrap` (`host/idf_cond.c`): the same fault then ends the PC run with a message. Badge: no. Belongs: diagnostics.md.
 - The port kit's log and heartbeat tasks run on core 1 at priority 3 and 2: a busy task there silences the log just when it is needed. This port puts them on core 0 above the game (`sdkconfigs/general`). The stall record keeps 16 tasks by default, and this app has more: the game's own task was not in it. Set `CONFIG_TPK_CRASHLOG_STALL_TASKS` to 28. Badge: the fault yes, the fix not yet. Belongs: port kit, diagnostics.md.
 - After a card session, list the folder on the badge and compare it with the source: one of 85 files was missing although the copy had been compared on the laptop. `tools/compare_tree.py` does it by name and size (the launcher has no CRC for files on the card). Badge: yes. Belongs: sdcard.md.
 - A run that compares PC and badge needs its own random generator, not only a fixed seed: the game seeds from the clock, and glibc and picolibc have different generators. Three PC runs with equal counts proved nothing: they had started in the same second. Source: `__wrap_rand` in `components/wc1/port/wc_game.c`, `tools/flight_report.py`. Badge: no. Belongs: diagnostics.md.
+- One rate from host instructions to badge time hides the maths library: in one game the drawing took 4.3 to 5.0 ms a million and the simulation 53 to 77, because the PC does a double `sqrt` in one instruction and the P4 in a software loop. Count calls of `sqrt`, `sin` and division in double on their own in a scout. Source: "Measured on the badge" in this file. Badge: yes. Belongs: choosing.md, symptoms/6-slow.md.
+- Try the first `make` target of the README in a fresh clone before publishing. An `include port-kit/port-kit.mk` in the Makefile made `make submodules`, which gets that file, fail; `-include` works. Badge: no. Belongs: release checklist, scaffold.md.

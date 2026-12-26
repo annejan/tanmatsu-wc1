@@ -101,4 +101,5 @@ fullclean: clean
 
 APP_EXECUTABLE ?= wc1.bin
 
-include port-kit/port-kit.mk
+# Not there yet in a fresh clone: make submodules gets it.
+-include port-kit/port-kit.mk
