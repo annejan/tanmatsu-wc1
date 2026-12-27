@@ -5,8 +5,8 @@ Missions 1 and 2, on the [Tanmatsu](https://tanmatsu.cloud) badge (ESP32-P4,
 800x480, no GPU). The engine is
 [wc1-re](https://github.com/neuromancer/wc1-re).
 
-**Status:** 0.1.0, in test. On the badge it flies at the game's own
-20 pictures a second, with sound.
+**Status:** 0.1.0. Played by hand on the badge: missions flown, a campaign
+saved and loaded. It flies at the game's own 20 pictures a second, with sound.
 
 You need your own copy of the game. The app and this repository contain no
 game data.
