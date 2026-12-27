@@ -1,6 +1,6 @@
 {
   "name": "Wing Commander",
-  "description": "The space combat game Wing Commander (1990) and its Secret Missions 1 and 2 on the wc1-re engine with AdLib music and effects and saved games. Keyboard or USB gamepad or USB mouse. Bring your own data - put the GAMEDAT folder of the DOS version in /wc1 on the SD card.",
+  "description": "Wing Commander (1990) with Secret Missions 1 and 2 on the wc1-re engine with AdLib music and effects. Keyboard or USB gamepad or USB mouse. Bring your own data - put GAMEDAT and WC.EXE and WINGCMDR.CFG of the DOS version in /wc1 on the SD card.",
   "repository_url": "https://github.com/annejan/tanmatsu-wc1",
   "categories": [
     "games"
