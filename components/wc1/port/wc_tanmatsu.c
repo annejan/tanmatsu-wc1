@@ -41,7 +41,6 @@ _Static_assert(TPK_AUDIO_SAMPLE_RATE == WCP_AUDIO_RATE, "set CONFIG_TPK_AUDIO_SA
 static const char TAG[] = "wc1";
 
 #define GAME_STACK       (160 * 1024)  // the launcher options alone are 45 KB, on the stack
-#define START_VOLUME     100   // the scale is in decibels: 60 is hardly heard
 #define LEAVE_TIMEOUT_MS 3000  // how long the game gets to stop after the power button
 
 static wc_fatal_fn  show_error;
@@ -330,7 +329,6 @@ void wcp_pad(wcp_pad_t* out) {
 }
 
 bool wcp_audio_start(wcp_audio_fill_t fill) {
-    tpk_audio_set_volume(START_VOLUME);
     return tpk_audio_start(fill) == ESP_OK;
 }
 

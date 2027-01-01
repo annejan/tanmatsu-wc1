@@ -10,6 +10,7 @@ idf_component_register(
 		badge-bsp
 		pax-gfx
 		wc1
+		tpk_audio
 		tpk_sdlog
 		tpk_crashlog
 		tpk_heartbeat

@@ -5,7 +5,7 @@ Missions 1 and 2, on the [Tanmatsu](https://tanmatsu.cloud) badge (ESP32-P4,
 800x480, no GPU). The engine is
 [wc1-re](https://github.com/neuromancer/wc1-re).
 
-**Status:** 0.1.0. Played by hand on the badge: missions flown, a campaign
+**Status:** 0.1.1. Played by hand on the badge: missions flown, a campaign
 saved and loaded. It flies at the game's own 20 pictures a second, with sound.
 
 You need your own copy of the game. The app and this repository contain no
@@ -75,7 +75,7 @@ In flight:
 | P or Esc | pause |
 | Ctrl + M, Ctrl + S | music, sound effects on or off |
 | Ctrl + E | eject |
-| Volume keys | volume |
+| Volume keys | volume; the game starts at the launcher's |
 | Power button | leave the game |
 
 A mission ends when you land on the *Tiger's Claw*, eject or die. The power
